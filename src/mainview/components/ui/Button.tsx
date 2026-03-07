@@ -2,6 +2,8 @@
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { type VariantProps, cva } from "class-variance-authority";
+import { clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
 import type { OmitClassName } from "@/components/ui/OmitClassName";
 
 const buttonVariants = cva(
@@ -42,10 +44,15 @@ const buttonVariants = cva(
 function Button({
   variant = "default",
   size = "default",
+  className,
   ...props
-}: OmitClassName<ButtonPrimitive.Props & VariantProps<typeof buttonVariants>>) {
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
-    <ButtonPrimitive data-slot="button" className={buttonVariants({ variant, size })} {...props} />
+    <ButtonPrimitive
+      data-slot="button"
+      className={twMerge(clsx(buttonVariants({ variant, size }), className))}
+      {...props}
+    />
   );
 }
 

@@ -1,11 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Loader } from "@/components/layout/Loader";
+import { Navigate, createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  component: HomeComponent,
-  pendingComponent: Loader,
+  component: HomeRedirect,
 });
 
-function HomeComponent() {
-  return <div className="relative size-full">Hello world!!</div>;
+function HomeRedirect() {
+  return <Navigate to="/poc" />;
 }

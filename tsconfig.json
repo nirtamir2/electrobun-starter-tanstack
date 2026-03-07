@@ -9,6 +9,7 @@
     "moduleResolution": "bundler",
     "paths": {
       "@/*": ["./src/mainview/*"],
+      "@shared/*": ["./src/shared/*"],
       "*": ["./*"]
     },
     "types": ["vite/client"],
