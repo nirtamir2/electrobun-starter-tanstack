@@ -9,6 +9,7 @@
     "moduleResolution": "bundler",
     "paths": {
       "@/*": ["./src/mainview/*"],
+      "@backend/*": ["./src/backend/*"],
       "@shared/*": ["./src/shared/*"],
       "*": ["./*"]
     },

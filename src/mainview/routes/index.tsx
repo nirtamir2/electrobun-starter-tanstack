@@ -1,9 +1,5 @@
-import { Navigate, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  component: HomeRedirect,
+  component: lazyRouteComponent(() => import("@/screens/HomeScreen")),
 });
-
-function HomeRedirect() {
-  return <Navigate to="/poc" />;
-}

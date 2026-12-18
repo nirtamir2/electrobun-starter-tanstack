@@ -55,7 +55,7 @@ export const macosOverlay = {
       return false;
     }
 
-    const payload = JSON.stringify(state);
+    const payload = new Uint8Array(Buffer.from(`${JSON.stringify(state)}\0`));
     return Boolean(overlayLibrary.symbols.deskra_overlay_apply_state(payload));
   },
 
