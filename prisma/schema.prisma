@@ -1,0 +1,211 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RoomRole {
+  HOST
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum RoomJoinPolicy {
+  OPEN
+  INVITE_ONLY
+  APPROVAL_REQUIRED
+}
+
+enum MeetingStatus {
+  IDLE
+  LIVE
+  ENDED
+}
+
+enum ControlState {
+  IDLE
+  REQUESTED
+  GRANTED
+  REVOKED
+}
+
+model User {
+  id            String              @id @default(cuid())
+  name          String
+  email         String              @unique
+  emailVerified Boolean             @default(false)
+  image         String?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+
+  hostedRooms   Room[]              @relation("RoomHost")
+  memberships   RoomMember[]
+  invites       RoomInvite[]        @relation("RoomInviteCreator")
+  hostedMeetings Meeting[]          @relation("MeetingHost")
+  participants  ParticipantSession[]
+  shares        ScreenShare[]
+  controlGrantsGiven    ControlGrant[] @relation("ControlGrantGranter")
+  controlGrantsReceived ControlGrant[] @relation("ControlGrantGrantee")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  idToken               String?
+  password              String?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model Room {
+  id             String           @id @default(cuid())
+  slug           String           @unique
+  name           String
+  description    String?
+  inviteCode     String           @unique
+  joinPolicy     RoomJoinPolicy   @default(INVITE_ONLY)
+  hostId         String
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  host           User             @relation("RoomHost", fields: [hostId], references: [id], onDelete: Cascade)
+  memberships    RoomMember[]
+  invites        RoomInvite[]
+  meetings       Meeting[]
+}
+
+model RoomMember {
+  id         String   @id @default(cuid())
+  roomId     String
+  userId     String
+  role       RoomRole @default(MEMBER)
+  joinedAt   DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+}
+
+model RoomInvite {
+  id           String    @id @default(cuid())
+  roomId        String
+  createdById   String
+  token         String    @unique
+  expiresAt     DateTime?
+  claimedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  room       Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  createdBy  User @relation("RoomInviteCreator", fields: [createdById], references: [id], onDelete: Cascade)
+}
+
+model Meeting {
+  id          String        @id @default(cuid())
+  roomId       String
+  hostId       String
+  status       MeetingStatus @default(IDLE)
+  startedAt    DateTime?
+  endedAt      DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  room         Room               @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  host         User               @relation("MeetingHost", fields: [hostId], references: [id], onDelete: Cascade)
+  participants ParticipantSession[]
+  shares       ScreenShare[]
+  controlGrants ControlGrant[]
+}
+
+model ParticipantSession {
+  id           String       @id @default(cuid())
+  meetingId     String
+  userId        String
+  controlState  ControlState @default(IDLE)
+  isMuted       Boolean      @default(false)
+  isVideoEnabled Boolean     @default(false)
+  isScreenSharing Boolean    @default(false)
+  joinedAt      DateTime     @default(now())
+  leftAt        DateTime?
+
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([meetingId, joinedAt])
+  @@index([userId, joinedAt])
+}
+
+model ScreenShare {
+  id          String    @id @default(cuid())
+  meetingId    String
+  ownerId      String
+  startedAt    DateTime  @default(now())
+  endedAt      DateTime?
+  streamLabel  String?
+
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  owner   User    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([meetingId, startedAt])
+}
+
+model ControlGrant {
+  id          String       @id @default(cuid())
+  meetingId    String
+  granterId    String
+  granteeId    String
+  state        ControlState @default(REQUESTED)
+  requestedAt  DateTime     @default(now())
+  grantedAt    DateTime?
+  revokedAt    DateTime?
+
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  granter User    @relation("ControlGrantGranter", fields: [granterId], references: [id], onDelete: Cascade)
+  grantee User    @relation("ControlGrantGrantee", fields: [granteeId], references: [id], onDelete: Cascade)
+
+  @@index([meetingId, state])
+}

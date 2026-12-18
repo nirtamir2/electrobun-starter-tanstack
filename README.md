@@ -1,61 +1,61 @@
-# React + Tailwind + Vite Electrobun Template
+# Deskra
 
-A fast Electrobun desktop app template with React, Tailwind CSS, and Vite for hot module replacement (HMR).
+Deskra is a macOS-first screen-sharing desktop app built with Electrobun, React, Bun, Prisma, Better Auth, and a native Swift cursor overlay.
 
-## Getting Started
+## Local Setup
+
+The repo now includes a local Postgres service and a bootstrap script.
 
 ```bash
-# Install dependencies
 bun install
+bun run setup:local
+```
 
-# Development without HMR (uses bundled assets)
-bun run dev
+That script will:
+- create `.env` from `.env.example` if needed
+- start Postgres with Docker Compose
+- generate the Prisma client
+- push the Prisma schema
+- build the native macOS overlay dylib
 
-# Development with HMR (recommended)
+## Run The App
+
+Start the backend API, Vite, and Electrobun together:
+
+```bash
+bun run dev:desktop
+```
+
+If you only want one piece:
+
+```bash
+bun run dev:db
+bun run dev:api
 bun run dev:hmr
+```
 
-# Build for production
+## Build
+
+```bash
 bun run build
-
-# Build for production release
-bun run build:prod
 ```
 
-## How HMR Works
+## Required macOS Permissions
 
-When you run `bun run dev:hmr`:
+For screen sharing:
+- `System Settings -> Privacy & Security -> Screen Recording`
 
-1. **Vite dev server** starts on `http://localhost:5173` with HMR enabled
-2. **Electrobun** starts and detects the running Vite server
-3. The app loads from the Vite dev server instead of bundled assets
-4. Changes to React components update instantly without full page reload
+For future remote-control injection work:
+- `System Settings -> Privacy & Security -> Accessibility`
 
-When you run `bun run dev` (without HMR):
+If you run the app from a packaged build, grant permissions to the app bundle.
+If you run from development, grant permissions to the host process launching Electrobun.
 
-1. Electrobun starts and loads from `views://mainview/index.html`
-2. You need to rebuild (`bun run build`) to see changes
+## Stack
 
-## Project Structure
-
-```
-├── src/
-│   ├── bun/
-│   │   └── index.ts        # Main process (Electrobun/Bun)
-│   └── mainview/
-│       ├── App.tsx         # React app component
-│       ├── main.tsx        # React entry point
-│       ├── index.html      # HTML template
-│       └── index.css       # Tailwind CSS
-├── electrobun.config.ts    # Electrobun configuration
-├── vite.config.ts          # Vite configuration
-├── tailwind.config.js      # Tailwind configuration
-└── package.json
-```
-
-## Customizing
-
-- **React components**: Edit files in `src/mainview/`
-- **Tailwind theme**: Edit `tailwind.config.js`
-- **Vite settings**: Edit `vite.config.ts`
-- **Window settings**: Edit `src/bun/index.ts`
-- **App metadata**: Edit `electrobun.config.ts`
+- `Electrobun` for the desktop shell
+- `React + TanStack Router + React Query` for the renderer
+- `Bun + Hono + oRPC` for the API layer
+- `Better Auth` for auth
+- `Prisma + Postgres` for persistence
+- `Swift/AppKit` for the transparent macOS cursor overlay

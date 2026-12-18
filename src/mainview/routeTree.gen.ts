@@ -9,38 +9,75 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PocRouteImport } from './routes/poc'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RoomSlugRouteImport } from './routes/room.$slug'
+import { Route as JoinSlugRouteImport } from './routes/join.$slug'
 
+const PocRoute = PocRouteImport.update({
+  id: '/poc',
+  path: '/poc',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RoomSlugRoute = RoomSlugRouteImport.update({
+  id: '/room/$slug',
+  path: '/room/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinSlugRoute = JoinSlugRouteImport.update({
+  id: '/join/$slug',
+  path: '/join/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/poc': typeof PocRoute
+  '/join/$slug': typeof JoinSlugRoute
+  '/room/$slug': typeof RoomSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/poc': typeof PocRoute
+  '/join/$slug': typeof JoinSlugRoute
+  '/room/$slug': typeof RoomSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/poc': typeof PocRoute
+  '/join/$slug': typeof JoinSlugRoute
+  '/room/$slug': typeof RoomSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/poc' | '/join/$slug' | '/room/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/poc' | '/join/$slug' | '/room/$slug'
+  id: '__root__' | '/' | '/poc' | '/join/$slug' | '/room/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PocRoute: typeof PocRoute
+  JoinSlugRoute: typeof JoinSlugRoute
+  RoomSlugRoute: typeof RoomSlugRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/poc': {
+      id: '/poc'
+      path: '/poc'
+      fullPath: '/poc'
+      preLoaderRoute: typeof PocRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +85,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/room/$slug': {
+      id: '/room/$slug'
+      path: '/room/$slug'
+      fullPath: '/room/$slug'
+      preLoaderRoute: typeof RoomSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join/$slug': {
+      id: '/join/$slug'
+      path: '/join/$slug'
+      fullPath: '/join/$slug'
+      preLoaderRoute: typeof JoinSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PocRoute: PocRoute,
+  JoinSlugRoute: JoinSlugRoute,
+  RoomSlugRoute: RoomSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

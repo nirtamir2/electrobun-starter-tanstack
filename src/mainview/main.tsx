@@ -1,4 +1,5 @@
 import { RouterProvider } from "@tanstack/react-router";
+import { startTransition } from "react";
 import ReactDOM from "react-dom/client";
 import { router } from "@/router";
 import "./index.css";
@@ -10,4 +11,6 @@ if (rootElement == null) {
 }
 
 const root = ReactDOM.createRoot(rootElement);
-root.render(<RouterProvider router={router} />);
+startTransition(() => {
+  root.render(<RouterProvider router={router} />);
+});

@@ -1,11 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Loader } from "@/components/layout/Loader";
+import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  component: HomeComponent,
-  pendingComponent: Loader,
+  component: lazyRouteComponent(() => import("@/screens/HomeScreen")),
 });
-
-function HomeComponent() {
-  return <div className="relative size-full">Hello world!!</div>;
-}
